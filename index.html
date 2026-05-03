@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HBD Special Project</title>
+    <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;600&family=Comfortaa:wght@700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-color: #f0eeef;
+            --pink-dark: #a65d85;
+            --btn-red: #b34a4a;
+            --text-gray: #666;
+        }
+
+        body, html { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden; font-family: 'Prompt', sans-serif; background-color: var(--bg-color); color: #333; }
+        .page { display: flex; flex-direction: column; align-items: center; justify-content: center; height: 100vh; width: 100%; position: absolute; transition: 0.5s; text-align: center; padding: 20px; box-sizing: border-box; }
+        .hidden { opacity: 0; transform: translateY(20px); pointer-events: none; }
+
+        /* Button Styles */
+        .btn-outline { background: none; border: 1.5px solid #333; padding: 10px 25px; border-radius: 20px; cursor: pointer; font-family: 'Prompt'; font-size: 0.9rem; margin: 10px; transition: 0.3s; }
+        .btn-red { 
+            background: var(--btn-red); 
+            color: white; 
+            border: none; 
+            padding: 10px 45px; 
+            border-radius: 25px; /* ปรับให้โค้งมนเหมือนในรูป */
+            cursor: pointer; 
+            font-size: 1rem; 
+            margin-top: 30px; 
+            font-family: 'Prompt'; 
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+        }
+
+        /* Welcome Page Specific */
+        .welcome-title { font-size: 2.2rem; font-weight: 600; margin: 10px 0; color: #333; }
+        .welcome-subtitle { color: var(--pink-dark); font-size: 1.2rem; font-weight: 600; line-height: 1.4; margin-bottom: 25px; }
+        .welcome-text { color: var(--text-gray); font-size: 0.85rem; line-height: 1.8; max-width: 320px; }
+
+        /* Speech Bubble */
+        #speech-bubble { background: #fff; padding: 10px 15px; border-radius: 15px; font-size: 0.85rem; position: absolute; top: 10%; border: 1px solid #eee; display: none; z-index: 100; box-shadow: 0 4px 10px rgba(0,0,0,0.05); color: var(--pink-dark); font-weight: 600; }
+
+        /* Cake & Interaction */
+        .cake-wrapper { position: relative; width: 260px; height: 260px; margin: 0 auto; cursor: crosshair; }
+        .candle { position: absolute; width: 8px; height: 40px; background: #60ad5e; border-radius: 4px; pointer-events: none; }
+        .flame {
+            position: absolute; bottom: 100%; left: 50%; transform: translateX(-50%) scale(0);
+            width: 20px; height: 30px; background: radial-gradient(#ffeb3b, #ff9800);
+            border-radius: 50% 50% 20% 20%; transition: 0.4s; cursor: pointer; pointer-events: auto;
+        }
+        .flame.active { transform: translateX(-50%) scale(1); animation: flicker 0.1s infinite alternate; }
+        @keyframes flicker { to { transform: translateX(-50%) scale(1.1); } }
+
+        /* Train Animation (RIGHT to LEFT) */
+        .train-container { position: relative; width: 100%; height: 120px; overflow: visible; margin-top: 30px; }
+        .train-track { position: absolute; font-size: 50px; white-space: nowrap; right: -250px; transform: scaleX(-1); }
+        .running .train-track { animation: trainMoveLeft 6s linear forwards; }
+        @keyframes trainMoveLeft { 0% { right: -250px; } 100% { right: 120%; } }
+
+        /* Final Wish Box */
+        .wish-box { font-family: 'Comfortaa', cursive; background: rgba(255,255,255,0.8); padding: 30px; border-radius: 25px; max-width: 380px; backdrop-filter: blur(10px); border: 1px solid #fff; }
+        .floating-emoji { position: absolute; bottom: -50px; font-size: 24px; animation: floatUp 4s linear forwards; pointer-events: none; }
+        @keyframes floatUp { 0% { transform: translateY(0); opacity: 1; } 100% { transform: translateY(-110vh); opacity: 0; } }
+        
+        input { padding: 12px; width: 220px; border-radius: 10px; border: 1px solid #ccc; text-align: center; font-size: 1.1rem; margin-bottom: 20px; outline: none; }
+    </style>
+</head>
+<body>
+
+    <div id="speech-bubble"></div>
+
+    <!-- Page 1 -->
+    <div id="page-surprise" class="page">
+        <h2 style="font-weight: 600;">มีเซอร์ไพรส์จะให้... อยากดูป่ะ?</h2>
+        <div style="display: flex;">
+            <button class="btn-outline" onclick="nextPage('page-welcome')">อยากกกก ✨</button>
+            <button class="btn-outline" id="no-btn" onmouseover="moveNoBtn()">ไม่อยาก</button>
+        </div>
+    </div>
+
+    <!-- Page 2 (ตามรูปภาพ) -->
+    <div id="page-welcome" class="page hidden">
+        <p style="font-size: 2.5rem; margin: 0;">🧁</p>
+        <h1 class="welcome-title">Happy Birthday!</h1>
+        <div class="welcome-subtitle">แฮปปี้เบิร์ธเดย์นะ เจ้าเด็กน้อย<br>แก่ขึ้นอีกปีแล้วนะ</div>
+        <div class="welcome-text">
+            ปีนี้เป็นยังไงบ้าง? ขอให้เติบโตไปอย่างมีความสุขนะ<br>
+            เป็นเด็กดี (เท่าที่จะทำได้) นะคะ ✨
+        </div>
+        <button class="btn-red" onclick="nextPage('page-verify')">เริ่ม</button>
+    </div>
+
+    <!-- Page 3 -->
+    <div id="page-verify" class="page hidden">
+        <h2>Level 1: Verification!</h2>
+        <p>เด็กน้อยเกิดปีอะไรคะ? (ค.ศ.)</p>
+        <input type="number" id="input-year" placeholder="YYYY">
+        <button class="btn-outline" onclick="checkYear()">Verify Me!</button>
+        <p id="error-msg" style="color: #d15a5a; font-size: 0.9rem; margin-top: 10px;"></p>
+    </div>
+
+    <!-- Page 4 -->
+    <div id="page-cake" class="page hidden">
+        <h3 id="instr-text">📍 จิ้มบนเค้กเพื่อปักเทียนดิ!</h3>
+        <div class="cake-wrapper" id="cake-container" onclick="addCandle(event)">
+            <svg viewBox="0 0 200 200" style="width:100%; height:100%;">
+                <path d="M40,140 Q40,120 100,120 Q160,120 160,140 L160,170 Q160,190 100,190 Q40,190 40,170 Z" fill="#a65d85" />
+                <ellipse cx="100" cy="140" rx="60" ry="20" fill="#a65d85" />
+                <path d="M60,100 Q60,85 100,85 Q140,85 140,100 L140,125 Q140,140 100,140 Q60,140 60,125 Z" fill="#ffffff" />
+                <ellipse cx="100" cy="100" rx="40" ry="15" fill="#ffffff" />
+            </svg>
+        </div>
+        <button id="btn-light" class="btn-outline" style="display:none;" onclick="startLighting()">ปักเสร็จละ (จุดไฟ!)</button>
+    </div>
+
+    <!-- Page 5 -->
+    <div id="page-loading" class="page hidden">
+        <p style="color: #888; font-size: 0.9rem;">รอรับของขวัญแป๊บน้าา...</p>
+        <div class="train-container">
+            <div class="train-track" id="train-obj">🚃 🚃 🚃 🚂</div>
+        </div>
+    </div>
+
+    <!-- Page 6 -->
+    <div id="page-final" class="page hidden">
+        <div id="emoji-container"></div>
+        <div class="wish-box">
+            <p style="font-size: 1.1rem; margin-top:0;"><b>Happy Birthday 🎂✨</b></p>
+            17 already huh? time really flies<br><br>
+            Hope your day is full of good vibes, chill moments, and things that make you smile.<br><br>
+            Keep doing your thing, stay cool, and just enjoy being you.<br>
+            <p style="text-align: right; margin-bottom:0;"><b>— From Kate 🎈</b></p>
+        </div>
+        <button class="btn-outline" onclick="location.reload()" style="margin-top:20px;">เริ่มใหม่</button>
+    </div>
+
+    <script>
+        let candles = [];
+        let canAddCandle = true;
+        const quotes = ["ปักให้มันตรงๆ หน่อยเจ้าเด็ก!", "05/05/2009 เกิดมาดื้อเลยป่ะเนี่ย?", "เบามือหน่อย!", "ดื้อจริง!", "ตั้งใจหน่อยยย"];
+
+        function nextPage(id) {
+            document.querySelectorAll('.page').forEach(p => p.classList.add('hidden'));
+            const target = document.getElementById(id);
+            target.classList.remove('hidden');
+            if(id === 'page-loading') {
+                target.classList.add('running');
+                setTimeout(() => nextPage('page-final'), 6000);
+            }
+            if(id === 'page-final') startFloatingEffects();
+        }
+
+        function checkYear() {
+            const val = document.getElementById('input-year').value;
+            if(val === "2009") {
+                const msg = document.getElementById('error-msg');
+                msg.style.color = "#a65d85";
+                msg.innerText = "05/05/2009 เกิดมาดื้อป่ะ? ✨";
+                setTimeout(() => nextPage('page-cake'), 1500);
+            } else {
+                document.getElementById('error-msg').innerText = "ผิดแล้วเจ้าเด็กดื้อ!";
+            }
+        }
+
+        function moveNoBtn() {
+            const btn = document.getElementById('no-btn');
+            btn.style.position = 'absolute';
+            btn.style.left = Math.random() * 70 + 'vw';
+            btn.style.top = Math.random() * 70 + 'vh';
+        }
+
+        function addCandle(e) {
+            if (!canAddCandle) return;
+            const container = document.getElementById('cake-container');
+            const rect = container.getBoundingClientRect();
+            const x = e.clientX - rect.left;
+            const y = e.clientY - rect.top;
+            if (y < 70 || y > 180) return;
+
+            const c = document.createElement('div');
+            c.className = 'candle';
+            c.style.left = (x - 4) + 'px';
+            c.style.top = (y - 35) + 'px';
+            
+            const f = document.createElement('div');
+            f.className = 'flame';
+            f.onclick = (ev) => {
+                ev.stopPropagation();
+                f.classList.remove('active');
+                if (candles.every(c => !c.classList.contains('active'))) setTimeout(() => nextPage('page-loading'), 800);
+            };
+
+            c.appendChild(f);
+            container.appendChild(c);
+            candles.push(f);
+            document.getElementById('btn-light').style.display = 'inline-block';
+            showBubble(quotes[Math.floor(Math.random()*quotes.length)]);
+        }
+
+        function showBubble(text) {
+            const b = document.getElementById('speech-bubble');
+            b.innerText = text; b.style.display = 'block';
+            b.style.left = '50%'; b.style.transform = 'translateX(-50%)';
+            setTimeout(() => b.style.display = 'none', 2000);
+        }
+
+        function startLighting() {
+            canAddCandle = false;
+            document.getElementById('btn-light').style.display = 'none';
+            document.getElementById('instr-text').innerText = "🔥 เป่าเทียนให้หมด!";
+            candles.forEach((f, i) => {
+                setTimeout(() => f.classList.add('active'), i * 200);
+            });
+            initMic();
+        }
+
+        function initMic() {
+            navigator.mediaDevices.getUserMedia({ audio: true }).then(stream => {
+                const ctx = new (window.AudioContext || window.webkitAudioContext)();
+                const analyzer = ctx.createAnalyser();
+                const source = ctx.createMediaStreamSource(stream);
+                source.connect(analyzer);
+                const data = new Uint8Array(analyzer.frequencyBinCount);
+                function check() {
+                    analyzer.getByteFrequencyData(data);
+                    let vol = data.reduce((a, b) => a + b) / data.length;
+                    if (vol > 45) {
+                        candles.forEach(f => f.classList.remove('active'));
+                        setTimeout(() => nextPage('page-loading'), 1000);
+                    } else if (candles.some(f => f.classList.contains('active'))) requestAnimationFrame(check);
+                }
+                check();
+            }).catch(() => {});
+        }
+
+        function startFloatingEffects() {
+            const container = document.getElementById('emoji-container');
+            const emojis = ['🎈', '🍰', '✨', '💖', '🎉'];
+            setInterval(() => {
+                const e = document.createElement('div');
+                e.className = 'floating-emoji';
+                e.innerText = emojis[Math.floor(Math.random() * emojis.length)];
+                e.style.left = Math.random() * 100 + 'vw';
+                container.appendChild(e);
+                setTimeout(() => e.remove(), 4000);
+            }, 400);
+        }
+    </script>
+</body>
+</html>
